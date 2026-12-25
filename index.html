@@ -3,399 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบประเมินและอนุมัติค่าใช้จ่ายพนักงานด้วย AI + HITL | วิทยาลัยอาชีวศึกษา</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>ระบบตรวจสอบและอนุมัติค่าใช้จ่ายพนักงานด้วย AI | วิทยาลัยอาชีวศึกษา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">Vocational AI-Audit</span>
-          <span class="brand-sub">วิทยาลัยอาชีวศึกษา</span>
+        <div class="brand-badge">AI</div>
+        <div>
+          <div class="brand-title">ระบบเบิก-จ่ายและตรวจสอบค่าใช้จ่ายบุคลากร</div>
+          <div class="brand-sub">กรณีศึกษา: วิทยาลัยอาชีวศึกษา (AI + Risk-Based Human Oversight)</div>
         </div>
       </div>
-
-      <nav class="nav-menu" aria-label="เมนูหลัก">
-        <button class="nav-item active" data-view="dashboard">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          <span>แดชบอร์ดภาพรวม</span>
+      <nav class="topbar-actions">
+        <span id="userBadge" class="user-badge hidden"></span>
+        <button id="btnAdminView" class="btn btn-ghost btn-sm" type="button">
+          มุมมองผู้ตรวจสอบ (AI &amp; Human)
         </button>
-        <button class="nav-item" data-view="queue">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>คิวตรวจสอบ &amp; HITL</span>
-          <span class="nav-badge" id="hitlBadge">0</span>
-        </button>
-        <button class="nav-item" data-view="submit">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          <span>ยื่นคำขอ &amp; ทดสอบ AI</span>
-        </button>
-        <button class="nav-item" data-view="policy">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>เกณฑ์ความเสี่ยง AI</span>
-        </button>
-        <button class="nav-item" data-view="audit">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span>บันทึกการตรวจสอบ (Log)</span>
+        <button id="btnBackToSystem" class="btn btn-ghost btn-sm hidden" type="button">
+          กลับหน้าผู้ใช้งาน
         </button>
       </nav>
+    </div>
+  </header>
 
-      <div class="sidebar-footer">
-        <div class="framework-card">
-          <div class="framework-title">กรอบแนวคิดระบบ (Risk-Based HITL)</div>
-          <div class="risk-legend">
-            <div class="legend-row"><span class="dot dot-low"></span><span>0–30: AI อนุมัติอัตโนมัติ</span></div>
-            <div class="legend-row"><span class="dot dot-med"></span><span>31–65: เจ้าหน้าที่การเงินตรวจ</span></div>
-            <div class="legend-row"><span class="dot dot-high"></span><span>66–100: ผู้บริหารอนุมัติ</span></div>
-          </div>
+  <main class="container">
+    <!-- 1. หน้าจอเริ่มต้นการทำงานของระบบ -->
+    <section id="screen-landing" class="card screen active">
+      <div class="landing-hero">
+        <div class="hero-icon">🏛️</div>
+        <h1>ระบบตรวจสอบและอนุมัติค่าใช้จ่ายพนักงาน</h1>
+        <p class="subtitle">
+          ขับเคลื่อนด้วยปัญญาประดิษฐ์ (AI) ร่วมกับการกำกับดูแลของมนุษย์ตามระดับความเสี่ยง<br />
+          สำหรับบุคลากรวิทยาลัยอาชีวศึกษา
+        </p>
+        <div class="landing-actions">
+          <button id="btnGoLogin" class="btn btn-primary btn-lg" type="button">เข้าสู่ระบบ</button>
         </div>
       </div>
-    </aside>
+    </section>
 
-    <!-- Main Content -->
-    <div class="main-wrapper">
-      <!-- Top Header -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="เปิดเมนู">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
-          <div>
-            <h1 class="page-title" id="pageTitle">แดชบอร์ดภาพรวมระบบประเมินค่าใช้จ่าย</h1>
-            <p class="page-subtitle" id="pageSubtitle">การตรวจสอบและอนุมัติค่าใช้จ่ายพนักงานด้วย AI ร่วมกับการกำกับดูแลของมนุษย์ตามระดับความเสี่ยง</p>
+    <!-- 2. หน้าจอเข้าสู่ระบบ -->
+    <section id="screen-login" class="card screen">
+      <h2>เข้าสู่ระบบ</h2>
+      <p class="hint">กรุณาป้อนอีเมลและรหัสผ่านที่ท่านกำหนดไว้ในขั้นตอนการสมัครสมาชิก</p>
+      <form id="formLogin" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">ชื่อผู้ใช้ (อีเมล)</label>
+          <input id="loginEmail" type="email" placeholder="example@college.ac.th" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">รหัสผ่าน</label>
+          <input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" required />
+        </div>
+        <div id="loginError" class="alert alert-error hidden"></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button>
+          <button id="btnGoRegister" class="btn btn-outline" type="button">สมัครสมาชิกใหม่</button>
+        </div>
+      </form>
+      <div class="back-link-row">
+        <button class="btn-link" type="button" data-nav="screen-landing">← กลับหน้าจอเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- 3. หน้าจอสมัครสมาชิกใหม่ -->
+    <section id="screen-register" class="card screen">
+      <h2>สมัครสมาชิกใหม่</h2>
+      <p class="hint">กรอกข้อมูลส่วนตัวและกำหนดรหัสผ่านด้วยตนเอง จำนวน 2 ครั้ง</p>
+      <form id="formRegister" class="form-stack" novalidate>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="regFirstName">ชื่อ</label>
+            <input id="regFirstName" type="text" placeholder="ชื่อจริง" required />
+          </div>
+          <div class="form-group">
+            <label for="regLastName">นามสกุล</label>
+            <input id="regLastName" type="text" placeholder="นามสกุล" required />
           </div>
         </div>
-
-        <div class="topbar-right">
-          <div class="role-switcher">
-            <label for="roleSelect" class="role-label">บทบาทผู้ใช้งาน:</label>
-            <select id="roleSelect" class="role-select">
-              <option value="auditor">เจ้าหน้าที่การเงิน (HITL L1)</option>
-              <option value="director">ผู้อำนวยการวิทยาลัย (HITL L2)</option>
-              <option value="staff">บุคลากร / อาจารย์ผู้ขอเบิก</option>
-            </select>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="regEmail">อีเมล</label>
+            <input id="regEmail" type="email" placeholder="name@college.ac.th" required />
           </div>
-          <button class="btn btn-outline btn-sm" id="resetDemoBtn" title="รีเซ็ตข้อมูลตัวอย่าง">
-            รีเซ็ตข้อมูล
-          </button>
+          <div class="form-group">
+            <label for="regPhone">โทรศัพท์</label>
+            <input id="regPhone" type="tel" placeholder="0812345678" maxlength="10" required />
+          </div>
         </div>
-      </header>
-
-      <!-- Views Container -->
-      <main class="content-area">
-        <!-- VIEW 1: DASHBOARD -->
-        <section class="view active" id="view-dashboard">
-          <div class="kpi-grid" id="kpiGrid">
-            <!-- Populated by JS -->
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="regPassword">รหัสผ่าน (ครั้งที่ 1)</label>
+            <input id="regPassword" type="password" placeholder="กำหนดรหัสผ่าน" required />
           </div>
-
-          <div class="dashboard-grid">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">การกระจายตัวตามระดับความเสี่ยง (Risk Distribution)</h2>
-                  <p class="card-desc">สัดส่วนการตัดสินใจระหว่าง AI อัตโนมัติ กับ การกำกับดูแลของมนุษย์ (HITL)</p>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="risk-bars-container" id="riskDistributionChart"></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">สรุปค่าใช้จ่ายแยกตามแผนกวิชา</h2>
-                  <p class="card-desc">ยอดเบิกจ่ายรวมและจำนวนรายการที่ถูก Flag ความเสี่ยงรายแผนก</p>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="dept-chart" id="deptBreakdownChart"></div>
-              </div>
-            </div>
+          <div class="form-group">
+            <label for="regPasswordConfirm">ยืนยันรหัสผ่าน (ครั้งที่ 2)</label>
+            <input id="regPasswordConfirm" type="password" placeholder="กรอกรหัสผ่านอีกครั้ง" required />
           </div>
+        </div>
+        <div id="regError" class="alert alert-error hidden"></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">บันทึก</button>
+          <button class="btn btn-outline" type="button" data-nav="screen-login">ยกเลิก</button>
+        </div>
+      </form>
+    </section>
 
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">รายการที่ต้องกำกับดูแลโดยมนุษย์เร่งด่วน (Pending HITL Escalations)</h2>
-                <p class="card-desc">คำขอเบิกจ่ายความเสี่ยงปานกลางและสูงที่ AI ส่งต่อให้ผู้รับผิดชอบตรวจสอบ</p>
-              </div>
-              <button class="btn btn-primary btn-sm" onclick="switchView('queue')">ดูทั้งหมดในคิว</button>
-            </div>
-            <div class="card-body table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>รหัสคำขอ</th>
-                    <th>ผู้ขอเบิก / แผนก</th>
-                    <th>หมวดหมู่ค่าใช้จ่าย</th>
-                    <th>จำนวนเงิน</th>
-                    <th>คะแนนความเสี่ยง AI</th>
-                    <th>เส้นทางอนุมัติ</th>
-                    <th>จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody id="dashboardPendingBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+    <!-- 4. หน้าจอยืนยันตัวตนด้วย OTP -->
+    <section id="screen-otp" class="card screen">
+      <h2>ยืนยันตัวตนด้วยรหัส OTP</h2>
+      <p class="hint">
+        ระบบได้ส่งรหัส OTP ไปยังหมายเลขโทรศัพท์ <strong id="otpPhoneDisplay">-</strong> แล้ว
+        กรุณาป้อนรหัส OTP เพื่อยืนยันตัวตนให้ตรงกัน
+      </p>
+      <div id="otpSimBanner" class="alert alert-info">
+        📱 <strong>จำลอง SMS:</strong> รหัส OTP ของท่านคือ <code id="otpSimCode">------</code>
+      </div>
+      <form id="formOtp" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="otpInput">รหัส OTP (6 หลัก)</label>
+          <input id="otpInput" type="text" maxlength="6" placeholder="กรอกรหัส OTP 6 หลัก" required />
+        </div>
+        <div id="otpError" class="alert alert-error hidden"></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">ยืนยันรหัส OTP</button>
+          <button id="btnResendOtp" class="btn btn-outline" type="button">ส่งรหัส OTP ใหม่</button>
+        </div>
+      </form>
+    </section>
 
-        <!-- VIEW 2: QUEUE & HITL -->
-        <section class="view" id="view-queue">
-          <div class="card">
-            <div class="queue-toolbar">
-              <div class="filter-tabs" id="queueTabs">
-                <button class="tab-btn active" data-filter="all">ทั้งหมด <span class="tab-count" id="count-all">0</span></button>
-                <button class="tab-btn" data-filter="pending_hitl">รอคนตรวจ (HITL) <span class="tab-count" id="count-pending">0</span></button>
-                <button class="tab-btn" data-filter="high_risk">ความเสี่ยงสูง <span class="tab-count" id="count-high">0</span></button>
-                <button class="tab-btn" data-filter="auto_approved">AI อนุมัติอัตโนมัติ <span class="tab-count" id="count-auto">0</span></button>
-                <button class="tab-btn" data-filter="human_decided">มนุษย์ตัดสินแล้ว <span class="tab-count" id="count-decided">0</span></button>
-              </div>
-              <div class="search-box">
-                <input type="text" id="queueSearch" placeholder="ค้นหารหัส, ชื่ออาจารย์, แผนก, ร้านค้า..." />
-              </div>
-            </div>
-
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>รหัส / วันที่</th>
-                    <th>ผู้ขอเบิก / แผนก</th>
-                    <th>รายการ / หมวดหมู่</th>
-                    <th>จำนวนเงิน</th>
-                    <th>AI Risk Score</th>
-                    <th>สถานะปัจจุบัน</th>
-                    <th>การดำเนินการ</th>
-                  </tr>
-                </thead>
-                <tbody id="queueTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW 3: SUBMIT & AI SIMULATOR -->
-        <section class="view" id="view-submit">
-          <div class="submit-layout">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">ยื่นคำขอเบิกค่าใช้จ่ายพนักงาน</h2>
-                  <p class="card-desc">กรอกข้อมูลหรือเลือกเคสจำลองเพื่อทดสอบการประเมินความเสี่ยงของ AI แบบเรียลไทม์</p>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="preset-bar">
-                  <span class="preset-label">เคสจำลองสำหรับทดสอบ:</span>
-                  <button type="button" class="btn btn-outline btn-xs" onclick="loadPreset('low')">1. เคสปกติ (ความเสี่ยงต่ำ)</button>
-                  <button type="button" class="btn btn-outline btn-xs" onclick="loadPreset('medium')">2. บิลเงินสดวันหยุด (ความเสี่ยงกลาง)</button>
-                  <button type="button" class="btn btn-outline btn-xs" onclick="loadPreset('high')">3. ยอดสูงผิดปกติ &amp; เบิกซ้ำ (ความเสี่ยงสูง)</button>
-                </div>
-
-                <form id="expenseForm" class="expense-form">
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label for="empName">ชื่อ-สกุล ผู้ขอเบิก</label>
-                      <input type="text" id="empName" required placeholder="เช่น อ.สมชาย ใจดี" value="อ.กิตติพงษ์ วัฒนากูล" />
-                    </div>
-                    <div class="form-group">
-                      <label for="empDept">แผนกวิชา / ฝ่าย</label>
-                      <select id="empDept" required>
-                        <option value="ช่างยนต์และเครื่องกล">แผนกวิชาช่างยนต์และเครื่องกล</option>
-                        <option value="เทคโนโลยีสารสนเทศ">แผนกวิชาเทคโนโลยีสารสนเทศ</option>
-                        <option value="คหกรรมและอาหาร">แผนกวิชาคหกรรมและอาหาร</option>
-                        <option value="การบัญชีและพาณิชยกรรม">แผนกวิชาการบัญชีและพาณิชยกรรม</option>
-                        <option value="งานบริหารทั่วไป">ฝ่ายบริหารงานทั่วไป</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label for="expCategory">หมวดหมู่ค่าใช้จ่าย</label>
-                      <select id="expCategory" required>
-                        <option value="workshop">ค่าวัสดุฝึกปฏิบัติการ / ห้องแล็บ</option>
-                        <option value="travel">ค่าเดินทางนิเทศนักศึกษาฝึกงาน (ทวิภาคี)</option>
-                        <option value="lecturer">ค่าตอบแทนวิทยากรพิเศษ / อบรม</option>
-                        <option value="maintenance">ค่าซ่อมบำรุงครุภัณฑ์การศึกษา</option>
-                        <option value="competition">ค่าจัดกิจกรรม / แข่งขันทักษะวิชาชีพ</option>
-                        <option value="office">ค่าวัสดุสำนักงาน / สื่อการสอน</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label for="expAmount">จำนวนเงินที่ขอเบิก (บาท)</label>
-                      <input type="number" id="expAmount" required min="1" step="1" value="2450" />
-                    </div>
-                  </div>
-
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label for="expDate">วันที่ตามใบเสร็จ</label>
-                      <input type="date" id="expDate" required value="2026-12-18" />
-                    </div>
-                    <div class="form-group">
-                      <label for="vendorName">ชื่อร้านค้า / ผู้รับเงิน</label>
-                      <input type="text" id="vendorName" required placeholder="เช่น บจก. สยามอะไหล่ยนต์" value="บจก. สยามอะไหล่ยนต์" />
-                    </div>
-                  </div>
-
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label for="receiptType">ประเภทเอกสารหลักฐาน (OCR Check)</label>
-                      <select id="receiptType">
-                        <option value="tax_invoice">ใบกำกับภาษีเต็มรูป (มี Tax ID 13 หลัก)</option>
-                        <option value="official_receipt">ใบเสร็จรับเงินราชการ / ใบสำคัญรับเงิน</option>
-                        <option value="cash_bill">บิลเงินสดทั่วไป (ไม่มี Tax ID)</option>
-                        <option value="handwritten_no_stamp">เอกสารเขียนมือไม่สมบูรณ์ / ขาดลายเซ็น</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label for="hasOrderRef">เลขที่คำสั่ง / แผนงานอ้างอิง</label>
-                      <input type="text" id="hasOrderRef" placeholder="เช่น ศธ 0614/1204 (เว้นว่างหากไม่มี)" value="อว 0614/2569-084" />
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="expDesc">รายละเอียดและวัตถุประสงค์การใช้จ่าย</label>
-                    <textarea id="expDesc" rows="2" required>ซื้อน้ำมันเครื่องและไส้กรองสำหรับฝึกปฏิบัติการรายวิชาเครื่องยนต์แก๊สโซลีน ปวช.2</textarea>
-                  </div>
-
-                  <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">ส่งคำขอเข้าระบบประเมิน AI</button>
-                  </div>
-                </form>
-              </div>
-            </div>
-
-            <!-- Live AI Preview Card -->
-            <div class="card sticky-preview">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">ผลการประเมินความเสี่ยงล่วงหน้า (Live XAI)</h2>
-                  <p class="card-desc">คำนวณคะแนนความเสี่ยงอัตโนมัติตามข้อมูลที่กรอก</p>
-                </div>
-              </div>
-              <div class="card-body" id="liveAiPreview">
-                <!-- Populated dynamically -->
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW 4: POLICY & THRESHOLDS -->
-        <section class="view" id="view-policy">
-          <div class="policy-grid">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">กำหนดเกณฑ์ระดับความเสี่ยง (Risk Thresholds)</h2>
-                  <p class="card-desc">ปรับขอบเขตคะแนนเพื่อกำหนดเส้นทางระหว่าง AI อัตโนมัติ กับ การตรวจโดยมนุษย์</p>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="slider-group">
-                  <div class="slider-header">
-                    <label for="lowThreshold">เกณฑ์อนุมัติอัตโนมัติด้วย AI สูงสุด (Low Risk Max)</label>
-                    <span class="badge badge-low" id="lowThresholdVal">30 คะแนน</span>
-                  </div>
-                  <input type="range" id="lowThreshold" min="10" max="50" value="30" />
-                  <p class="help-text">รายการที่ได้คะแนน ≤ ค่านี้ จะถูก AI อนุมัติทันทีโดยไม่ต้องรอคนตรวจ</p>
-                </div>
-
-                <div class="slider-group">
-                  <div class="slider-header">
-                    <label for="highThreshold">เกณฑ์ส่งผู้บริหารระดับสูง (High Risk Min)</label>
-                    <span class="badge badge-high" id="highThresholdVal">66 คะแนน</span>
-                  </div>
-                  <input type="range" id="highThreshold" min="55" max="90" value="66" />
-                  <p class="help-text">รายการที่ได้คะแนน ≥ ค่านี้ จะถูกระงับชั่วคราวและส่งตรงถึงผู้อำนวยการวิทยาลัย</p>
-                </div>
-
-                <div class="policy-summary-box" id="policySummaryBox"></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">ค่าน้ำหนักโมเดล AI (Feature Weights)</h2>
-                  <p class="card-desc">ความสำคัญของปัจจัยทั้ง 5 ด้านในการประเมินความเสี่ยง (รวม 100%)</p>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="weights-list" id="weightsList"></div>
-                <div class="policy-actions">
-                  <button class="btn btn-primary" id="recalculateAllBtn">ประเมินคำขอที่รอดำเนินการใหม่ทั้งหมด</button>
-                  <button class="btn btn-outline" id="resetPolicyBtn">คืนค่าเริ่มต้น</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW 5: AUDIT LOG -->
-        <section class="view" id="view-audit">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">บันทึกการตรวจสอบและความโปร่งใส (Audit Trail)</h2>
-                <p class="card-desc">ประวัติการทำงานของ AI และมนุษย์ทุกขั้นตอนเพื่อการตรวจสอบย้อนหลังตามระเบียบราชการ</p>
-              </div>
-              <button class="btn btn-outline btn-sm" id="exportCsvBtn">ส่งออก CSV (Excel)</button>
-            </div>
-            <div class="card-body table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>วัน-เวลา</th>
-                    <th>รหัสคำขอ</th>
-                    <th>ผู้ดำเนินการ (AI / บุคคล)</th>
-                    <th>การกระทำ</th>
-                    <th>คะแนนความเสี่ยง</th>
-                    <th>หมายเหตุ / เหตุผลประกอบ</th>
-                  </tr>
-                </thead>
-                <tbody id="auditLogBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- Detail & HITL Review Modal -->
-  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
+    <!-- 5. หน้าจอป้อนข้อมูลประกอบการเบิกค่าใช้จ่ายและแนบเอกสาร PDF -->
+    <section id="screen-expense" class="card screen">
+      <div class="section-head">
         <div>
-          <h2 id="modalTitle">รายละเอียดการประเมินความเสี่ยง</h2>
-          <p id="modalSubtitle" class="modal-sub"></p>
+          <h2>ข้อมูลประกอบการเบิกค่าใช้จ่าย</h2>
+          <p class="hint">กรอกรายละเอียดและอัปโหลดไฟล์เอกสารประกอบในรูปแบบ <strong>PDF (.pdf)</strong> ตามหัวข้อด้านล่าง (อย่างน้อย 1 รายการ)</p>
         </div>
-        <button class="modal-close" id="closeModalBtn" aria-label="ปิดหน้าต่าง">&times;</button>
+        <button id="btnLogout" class="btn btn-ghost btn-sm" type="button">ออกจากระบบ</button>
       </div>
-      <div class="modal-body" id="modalBody">
-        <!-- Populated dynamically -->
-      </div>
-    </div>
-  </div>
 
-  <!-- Toast Notification -->
-  <div class="toast-container" id="toastContainer"></div>
+      <form id="formExpense" class="form-stack" novalidate>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="claimTitle">หัวข้อ / รายการขอเบิกค่าใช้จ่าย</label>
+            <input id="claimTitle" type="text" placeholder="เช่น ค่าเดินทางไปราชการอบรมหลักสูตรอาชีวศึกษา" required />
+          </div>
+          <div class="form-group">
+            <label for="claimAmount">ยอดเงินขอเบิกรวม (บาท)</label>
+            <input id="claimAmount" type="number" min="1" step="0.01" placeholder="เช่น 2450.00" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="claimRefOrder">เลขที่คำสั่งไปราชการ / เอกสารอ้างอิง (ถ้ามี)</label>
+            <input id="claimRefOrder" type="text" placeholder="เช่น ศธ 0614/128" />
+          </div>
+          <div class="form-group">
+            <label for="claimTravelDate">วันที่เดินทาง / วันที่เกิดค่าใช้จ่าย</label>
+            <input id="claimTravelDate" type="date" />
+          </div>
+        </div>
+
+        <div class="upload-grid">
+          <div class="upload-box">
+            <label for="fileBk111">1. ใบสำคัญรับเงินแทนใบเสร็จรับเงินค่าพาหนะ ตามแบบ บก.111 (.pdf)</label>
+            <input id="fileBk111" type="file" accept=".pdf,application/pdf" />
+            <div class="file-meta" id="meta-fileBk111">ยังไม่ได้เลือกไฟล์</div>
+          </div>
+
+          <div class="upload-box">
+            <label for="fileAccommodation">2. ใบเสร็จค่าที่พัก (ใบเสร็จค่าโรงแรม / ใบสำคัญรับเงินค่าที่พักแบบเหมาจ่าย) (.pdf)</label>
+            <input id="fileAccommodation" type="file" accept=".pdf,application/pdf" />
+            <div class="file-meta" id="meta-fileAccommodation">ยังไม่ได้เลือกไฟล์</div>
+          </div>
+
+          <div class="upload-box">
+            <label for="fileRegistration">3. ใบสำคัญรับเงิน / ใบเสร็จค่าลงทะเบียน (ค่าอบรม ค่าอุปกรณ์ ฯลฯ) (.pdf)</label>
+            <input id="fileRegistration" type="file" accept=".pdf,application/pdf" />
+            <div class="file-meta" id="meta-fileRegistration">ยังไม่ได้เลือกไฟล์</div>
+          </div>
+
+          <div class="upload-box">
+            <label for="fileOther">4. ใบสำคัญอื่นๆ (.pdf)</label>
+            <input id="fileOther" type="file" accept=".pdf,application/pdf" />
+            <div class="file-meta" id="meta-fileOther">ยังไม่ได้เลือกไฟล์</div>
+          </div>
+        </div>
+
+        <div id="expenseError" class="alert alert-error hidden"></div>
+        <div class="form-actions">
+          <button class="btn btn-primary btn-lg" type="submit">บันทึกข้อมูล</button>
+        </div>
+      </form>
+
+      <div class="my-claims-wrap">
+        <h3>ประวัติคำขอเบิกของฉัน</h3>
+        <div id="myClaimsList" class="claims-list"></div>
+      </div>
+    </section>
+
+    <!-- 6. หน้าจอแจ้งผลการบันทึกข้อมูล (ตามข้อกำหนดทุกตัวอักษร) -->
+    <section id="screen-confirm" class="card screen confirm-screen">
+      <div class="confirm-box">
+        <p class="confirm-line-1">ระบบได้รับข้อมูลเรียบร้อย</p>
+        <p class="confirm-line-2">รอดำเนินการและมาตรวจสอบ 2-3 วันทำการ</p>
+        <div class="confirm-btn-wrap">
+          <button id="btnConfirmOk" class="btn btn-primary btn-lg" type="button">ตกลง</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. หน้าจอมุมมองผู้ตรวจสอบและอนุมัติ (AI + Human-in-the-Loop Dashboard) -->
+    <section id="screen-admin" class="card screen">
+      <div class="section-head">
+        <div>
+          <h2>แดชบอร์ดตรวจสอบและอนุมัติค่าใช้จ่าย (AI + Human Oversight)</h2>
+          <p class="hint">แสดงผลการคัดกรองความเสี่ยงโดย AI (5 ปัจจัย) และเส้นทางกำกับดูแลของมนุษย์ (HITL L1/L2)</p>
+        </div>
+        <div class="form-actions">
+          <button id="btnExportCsv" class="btn btn-outline btn-sm" type="button">⬇ ส่งออก CSV</button>
+        </div>
+      </div>
+
+      <div id="adminKpis" class="kpi-grid"></div>
+
+      <div class="policy-panel">
+        <div class="policy-title">⚙️ เกณฑ์คะแนนความเสี่ยง (AI Risk Policy &amp; HITL Routing)</div>
+        <div class="policy-controls">
+          <label>ความเสี่ยงต่ำ (AI อนุมัติอัตโนมัติ) ≤ <input id="policyLowMax" type="number" min="5" max="80" value="30" /></label>
+          <label>ความเสี่ยงสูง (ส่งผู้อำนวยการ L2) ≥ <input id="policyHighMin" type="number" min="20" max="95" value="66" /></label>
+          <button id="btnSavePolicy" class="btn btn-primary btn-sm" type="button">บันทึกเกณฑ์และประเมินใหม่</button>
+          <span id="policyStatus" class="file-meta"></span>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="adminFilterBar">
+        <button class="btn btn-sm btn-primary filter-btn" data-filter="ALL" type="button">ทั้งหมด</button>
+        <button class="btn btn-sm btn-outline filter-btn" data-filter="HITL_L1_FINANCE" type="button">รอตรวจ L1 (การเงิน)</button>
+        <button class="btn btn-sm btn-outline filter-btn" data-filter="HITL_L2_DIRECTOR" type="button">รอตรวจ L2 (ผู้อำนวยการ)</button>
+        <button class="btn btn-sm btn-outline filter-btn" data-filter="APPROVED" type="button">อนุมัติแล้ว</button>
+        <button class="btn btn-sm btn-outline filter-btn" data-filter="REJECTED" type="button">ตีกลับแก้ไข</button>
+      </div>
+
+      <div id="adminClaimsList" class="claims-list"></div>
+    </section>
+  </main>
 
   <script src="app.js"></script>
 </body>
