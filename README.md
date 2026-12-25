@@ -18,9 +18,34 @@
 - **Audit Trail & CSV Export:** บันทึกทุกการกระทำของ AI และมนุษย์ พร้อมส่งออกไฟล์ CSV (UTF-8)
 
 ## การใช้งาน
-เปิดไฟล์ `index.html` ผ่านเว็บเซิร์ฟเวอร์ (เช่น `Live Server` หรือ `python -m http.server`)
+
+### 1. รันบนเครื่อง (Local Windows PowerShell Server)
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\server.ps1
+```
+จากนั้นเปิด `http://localhost:8080/` (ข้อมูลและไฟล์ PDF จะถูกบันทึกใน `database/db.json` และ `uploads/`)
+
+### 2. Deploy ขึ้น Cloudflare Workers + D1
+1. สร้าง D1 database:
+   ```bash
+   npx wrangler d1 create vocational-expense-ai-db
+   ```
+   นำ `database_id` ที่ได้ไปใส่แทน `REPLACE_WITH_D1_DATABASE_ID` ใน `wrangler.jsonc`
+2. รันสคีมาลง D1:
+   ```bash
+   npx wrangler d1 execute vocational-expense-ai-db --remote --file=./database/d1_schema.sql
+   ```
+3. Deploy Worker:
+   ```bash
+   npx wrangler deploy
+   ```
 
 ## โครงสร้างไฟล์
 - `index.html` — โครงสร้าง UI หลัก
 - `styles.css` — สไตล์และเลย์เอาต์แบบ Responsive
-- `app.js` — โมเดล AI Risk Scoring, ระบบ HITL, การจัดการ State และการส่งออก CSV
+- `app.js` — Frontend เชื่อมต่อ REST API, การจัดการไฟล์ PDF และ Dashboard
+- `server.ps1` — Local Backend API + Static Server (Windows PowerShell)
+- `src/worker.js` — Cloudflare Worker Backend API + Static Assets
+- `wrangler.jsonc` — การตั้งค่า Cloudflare Workers, Static Assets, Observability และ D1
+- `database/schema.sql` — สคีมาฐานข้อมูล MySQL/MariaDB
+- `database/d1_schema.sql` — สคีมาฐานข้อมูล Cloudflare D1 (SQLite)

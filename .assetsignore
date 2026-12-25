@@ -1,0 +1,9 @@
+.git
+.gitignore
+.assetsignore
+server.ps1
+src
+database
+uploads
+wrangler.jsonc
+README.md
